@@ -11,10 +11,11 @@ SKILL = ROOT / "skills/site-video-cut"
 OUT = ROOT / "发布包"
 SCRIPTS = ("cut", "titles", "interview", "interview_draft", "studio",
            "studio_config", "studio_plan", "studio_ass", "studio_preview",
-           "studio_render", "studio_draft", "studio_smoke", "import_jianying")
+           "studio_render", "studio_draft", "studio_smoke", "import_jianying",
+           "studio_review","studio_signal","studio_listen","studio_qc","studio_qc_draft")
 FILES = ["SKILL.md", "scripts/requirements.txt", "templates/style.json",
          "templates/project.json","references/legacy.md","references/projects.md",
-         "references/portable.md"] + ["scripts/" + name + ".py" for name in SCRIPTS]
+         "references/portable.md","references/review.md"] + ["scripts/" + name + ".py" for name in SCRIPTS]
 
 
 def read(base, name):
@@ -59,20 +60,21 @@ def build():
     wb = dict(skill)
     _, meta, body = skill["SKILL.md"].split("---\n", 2)
     extra = f"""display_name: 多客户口播剪辑
-display_name_en: Multi-client portrait video editing
-description_zh: 管理不同客户的剪辑风格，审阅口播配图和字幕，生成 MP4 及剪映专业版草稿。
-description_en: Manage editing styles by client, review a storyboard, and export a portrait MP4 and a Jianying draft.
+display_name_en: Multi-client video editing and review
+description_zh: 管理不同客户的剪辑风格，审阅口播配图和字幕，生成 MP4 及剪映专业版草稿，按时间码自检并复核已有成片。
+description_en: Manage editing styles by client, review a storyboard, and export and audit an MP4 and a Jianying draft.
 version: "{version}"
 author: "site-video-cut"
 examples_zh:
   - "新建客户小林，用白字和青色重点词，先不配乐。"
   - "用当前客户的默认风格生成分镜预览，列出缺图。"
+  - "复检指定的成片和剪映交接包，按时间码列出问题，不重新剪片。"
 """
     wb["SKILL.md"] = "---\n" + meta + extra + "---\n" + body
     skill["agents/openai.yaml"] = read(SKILL, "agents/openai.yaml")
     source = {"skills/site-video-cut/" + k:v for k,v in skill.items()}
     for name in ("README.md",".gitignore","tools/package_studio.py","tests/test_studio.py",
-                 "tests/test_import_jianying.py"):
+                 "tests/test_import_jianying.py","tests/test_signal.py","tests/test_qc_draft.py","tests/test_delivery.py"):
         source[name] = read(ROOT,name)
     OUT.mkdir(exist_ok=True)
     write_archive(f"site-video-cut-WorkBuddy-{version}.zip",

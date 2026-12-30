@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "title": "默认风格",
+  "direction": {
+    "节奏": "保持原意，删去提词、重复和无效停顿。",
+    "画面": "根据台词列出必要的全景、细节、正例和反例。按任务检查使用许可，图片必须无水印。",
+    "声音": "人声优先。未指定音源时先用原声。",
+    "审核": "先根据用户要求提交文案、选图或分镜，确定后再输出完整视频。"
+  },
+  "visual": {
+    "show_name": true,
+    "show_bio": true,
+    "font": {"mac": "Heiti SC", "windows": "Microsoft YaHei", "linux": "Noto Sans CJK SC"},
+    "serif": {"mac": "Songti SC", "windows": "SimSun", "linux": "Noto Serif CJK SC"},
+    "text_color": "#FFFFFF",
+    "accent": "#C6F3EA",
+    "caption_size": 60,
+    "caption_y": 1284,
+    "max_chars": 15,
+    "emphasis": "none",
+    "name_size": 52,
+    "name_x": 76,
+    "name_y": 1012,
+    "bio_size": 36,
+    "chapter_size": 56,
+    "label_y": 287,
+    "photo_label": "资料示意",
+    "cover_ms": 100,
+    "zoom": 1.1,
+    "card_bg": "#FBF9F3",
+    "card_color": "#2A221C",
+    "card_caption_y": 1530
+  },
+  "music": "",
+  "music_volume": 0.35,
+  "sounds": {}
+}

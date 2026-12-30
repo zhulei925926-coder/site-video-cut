@@ -1,0 +1,45 @@
+name: WorkBuddy platform check
+on: workflow_dispatch
+permissions:
+  contents: read
+
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Build and test the native WorkBuddy package
+        shell: python
+        run: |
+          import json, subprocess, sys, tempfile, zipfile
+          from pathlib import Path
+          win = sys.platform == 'win32'
+          label = 'Windows-x64' if win else 'macOS'
+          subprocess.run([sys.executable, '-B', 'tools/package_studio.py'], check=True)
+          package, = Path('发布包').glob(f'site-video-cut-WorkBuddy-{label}-*.zip')
+          with tempfile.TemporaryDirectory() as tmp:
+              root = Path(tmp).resolve()
+              work = root / '剪辑 测试'
+              work.mkdir()
+              with zipfile.ZipFile(package) as archive:
+                  archive.extractall(root)
+              setup = root / 'site-video-cut/scripts/setup_platform.py'
+              cmd = [sys.executable, '-I', '-B', '-X', 'utf8', str(setup), '--workspace', str(work)]
+              result = json.loads(subprocess.check_output([*cmd, '--install']))
+              print(result, flush=True)
+              subprocess.run(cmd, check=True)
+              subprocess.run([result['python_exe'], '-B', '-X', 'utf8', '-m', 'unittest',
+                              'discover', '-s', 'tests', '-v'], check=True)

@@ -1,0 +1,24 @@
+# Only the tool, its tests and distribution instructions are public.
+/*
+!/.gitignore
+!/README.md
+!/skills/
+/skills/*
+!/skills/site-video-cut/
+!/tools/
+/tools/*
+!/tools/package_studio.py
+!/tests/
+/tests/*
+!/tests/test_studio.py
+!/tests/test_import_jianying.py
+**/__pycache__/
+**/.DS_Store
+**/*.pyc
+**/*.mov
+**/*.mp4
+**/*.wav
+**/*.mp3
+**/*.jpg
+**/*.png
+**/*.zip

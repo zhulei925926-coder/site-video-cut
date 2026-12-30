@@ -12,6 +12,9 @@
 /tests/*
 !/tests/test_studio.py
 !/tests/test_import_jianying.py
+!/tests/test_signal.py
+!/tests/test_qc_draft.py
+!/tests/test_delivery.py
 **/__pycache__/
 **/.DS_Store
 **/*.pyc

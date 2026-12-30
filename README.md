@@ -12,6 +12,10 @@
 
 所有客户从有声原片建项目，保留主片的显示分辨率和帧率。草稿附带原始媒体。可变帧率素材在时间线上按标称帧率合成。最终视频需要重新编码，位深、色彩或帧率无法可靠保留时停止并说明。听辨、选镜、查水印和使用授权要结合执行环境与人工核对。短片自检不涵盖 Windows 剪映实机。私有档案与交接包务必单独保管。
 
+## 交付自检
+
+使用 `render` 交付后打开同一目录的 `审片.html`，点击问题时间点查看成片，或读 `交付自检.md`。已有输出可用 `audit` 复核。遇到阻断会停止自动导入，技术检查未发现阻断时仍需按 [审片要求](skills/site-video-cut/references/review.md) 看听复核。
+
 ## 验证和打包
 
 如需在交付时把新草稿及其素材写到本机剪映的草稿目录，核实目录并退出剪映后，在 `render` 后加 `--draft-root` 和完整目录路径。已有交接包可直接导入，无需重剪。详见[本机草稿写入与验收](skills/site-video-cut/references/portable.md#把可编辑草稿写到本机)。写入文件后须用对应版本的剪映确认能打开并编辑。
@@ -19,8 +23,7 @@
 在已安装依赖的本地环境执行以下命令。
 
 ```text
-python -B tests/test_studio.py -v
-python -B tests/test_import_jianying.py -v
+python -B -m unittest discover -s tests -v
 python -B skills/site-video-cut/scripts/studio_smoke.py
 python -B tools/package_studio.py
 ```

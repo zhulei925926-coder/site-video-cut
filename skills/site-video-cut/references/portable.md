@@ -10,7 +10,7 @@
 
 ## 环境
 
-使用 Python 3.9 以上，建议 3.11 或 3.12 和独立虚拟环境。有可用环境先执行 `doctor`，无需重复安装。命令在项目工作区执行，示例中 `skills/site-video-cut` 换成真正的技能目录。临时目录和工作区需有足够空间，Windows 尽量使用短路径。
+使用 Python 3.9 或更高版本，建议 3.11 或 3.12 和独立虚拟环境。有可用环境先执行 `doctor`，无需重复安装。命令在项目工作区执行，示例中 `skills/site-video-cut` 换成真正的技能目录。临时目录和工作区需有足够空间，Windows 尽量使用短路径。剪映交接用实际可写盘符下项目专用的解压目录，如 C:/SiteCut/demo/ep-01，避开个人目录和云盘。未指定 --win-root 时，本机 Windows 使用客户根目录所在盘符，其他平台跨机预设 D 盘，交接前核对。
 
 ### macOS
 
@@ -32,7 +32,7 @@ py -3 -m venv .venv
 .\.venv\Scripts\python.exe -B "skills/site-video-cut/scripts/studio.py" --root "客户" list
 ```
 
-`doctor` 核对 Python、媒体库和 FFmpeg。可通过 `IMAGEIO_FFMPEG_EXE` 指向已安装的兼容 FFmpeg。`studio_smoke.py` 仅使用临时测试图、静音视频和瞬态声，检查两位虚构客户的预览、成片、草稿和隔离。看到 `"status": "ok"` 仅说明本机脚本测试通过。切换系统时还要检查本机实际中文字形和是否出现方框。不能把只有脚本的测试写成在 WorkBuddy 或剪映内通过。
+`doctor` 核对 Python、媒体库和 FFmpeg。可通过 `IMAGEIO_FFMPEG_EXE` 指向已安装的兼容 FFmpeg。`studio_smoke.py` 仅使用临时测试图、低电平测试音和瞬态声，检查两位虚构客户的预览、成片、草稿和隔离。看到 `"status": "ok"` 仅说明本机脚本测试通过。切换系统时还要检查本机实际中文字形和是否出现方框。不能把只有脚本的测试写成在 WorkBuddy 或剪映内通过。
 
 ## 从私有目录恢复
 
@@ -60,3 +60,7 @@ python3 -B "scripts/import_jianying.py" "Windows-Jianying.zip" --draft-root "本
 核对返回的目录名，重新打开剪映，在草稿页找到并打开它。此工具不操作剪映窗口和全局索引。若客户端未列出或提示不兼容，记录版本和现象，保留原交接包，勿反复写入。Windows 也可按包内说明手动解压并复制草稿，保留原媒体位置。不要两种方法同时操作同一份草稿。
 
 剪映版本、字体和本机差异必须用试片验证。核对姓名、照片、清单、字幕、音效，改一条文字、换一张图、导出一小段复看。观看版有独立的装饰、混音和字体处理。剪映封面作为静态图片可整体替换。
+
+## 剪辑师内部交接包
+
+如收到带 `01-Setup.cmd` 的可信团队包，先解压外层到新目录。安装 64 位 Python 3.11 或 3.12，按随包说明运行准备程序。WorkBuddy 只导入内层工具 ZIP。新任务选择外层解压目录，用其中的 `.venv/Scripts/python.exe`、`site-video-cut/scripts/studio.py` 和 `客户` 三个本地路径。核实 doctor 与 show 的实际版本再开工。禁止把整个交接包作为技能上传。客户的音频授权、网络和文件权限按团队实际情况确认。

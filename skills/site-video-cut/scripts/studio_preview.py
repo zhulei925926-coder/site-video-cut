@@ -60,7 +60,7 @@ def _shot(photo, no, m, fx):
     sound = "无单独音效"
     if fx:
         sound = f'{escape(fx.get("label") or fx["code"])} · {_time(fx["start"])} 起'
-    label = f'{no:02}　{escape(tag)}'
+    label = f'{no:02}　{escape(tag)}　{escape(photo.get("photo_label", ""))}'
     return f"""<article id="shot-{no}" data-fx="{int(bool(fx))}" data-pending="{int(bool(status))}">
 <button class="picture" aria-label="放大 {label}"><img loading="lazy" alt="{label}" src="{_thumb(photo['path'])}"></button>
 <div class="copy"><div class="row">{_period(photo)}{status}</div>

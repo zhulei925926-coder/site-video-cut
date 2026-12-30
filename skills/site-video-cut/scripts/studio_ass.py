@@ -133,7 +133,7 @@ def write_tracks(m: dict, out: Path):
 
     for photo in m["photos"]:
         a, b = photo["start"], photo["end"]
-        label = s["photo_label"]
+        label = photo.get("photo_label",s["photo_label"])
         if label:
             w = min(960, max(173, len(label) * 34 + 36))
             box(a, b, 54, 159, w, 53, "181510", "68")

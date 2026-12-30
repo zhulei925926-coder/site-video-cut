@@ -111,6 +111,8 @@ def render(src, config, out, check):
         run(out,*inputs,"-filter_complex",";".join(signals),"-map","0:v:0","-map","[a]",
             "-c:v","copy","-c:a","aac","-b:a","192k","-movflags","+faststart","mix.mp4")
         _verify_video(out/"mix.mp4",dict(video=video))
+    from studio_qc import legacy_qc
+    legacy_qc(out/("mix.mp4" if opts.get("music") else "voice.mp4"),video,length)
 
 
 if __name__=="__main__":

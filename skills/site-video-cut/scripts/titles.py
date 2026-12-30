@@ -72,3 +72,5 @@ if __name__ == "__main__":
     subprocess.run(cmd,cwd=args.folder,check=True)
     if args.sample is None:
         _verify_video(args.folder/"captioned.mp4",dict(video=video))
+        from studio_qc import legacy_qc
+        legacy_qc(args.folder/"captioned.mp4",video,video["duration_ms"])

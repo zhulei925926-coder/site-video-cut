@@ -2,3 +2,4 @@ imageio-ffmpeg==0.6.0
 pyJianYingDraft==0.3.1
 pymediainfo==7.0.1
 Pillow>=10.4,<13
+numpy>=1.23,<3

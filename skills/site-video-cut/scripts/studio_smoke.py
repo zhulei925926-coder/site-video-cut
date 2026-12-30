@@ -47,7 +47,7 @@ def check_movie(path, color, with_fx):
         require(max(peaks) > 500 and 0.96 <= peaks.index(max(peaks)) / 48000 <= 1.05,
                 "甲的音效缺失或时间不符")
     else:
-        require(max(peaks) < 10, "乙的静音成片中出现了声音")
+        require(50 < max(peaks) < 400, "乙的测试音缺失或混入了其他音效")
 
 
 def check_draft(out, result, source, cid, caption, name, other):
@@ -90,7 +90,7 @@ def exercise(root, cid, name, other, color):
     source = root.parent / f"色块 {cid}.mp4"
     bg = "gray" if first else "black"
     ffmpeg("-f", "lavfi", "-i", f"color=c={bg}:s=1080x1920:r=30:d=2.5",
-           "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo:d=2.5",
+           "-f", "lavfi", "-i", "sine=frequency=200:sample_rate=48000:duration=2.5,volume=0.04",
            "-c:v", "libx264", "-threads", 4, "-preset", "ultrafast",
            "-pix_fmt", "yuv420p", "-c:a", "aac", source)
     style_file = home / "styles/default-v1.json"
@@ -136,7 +136,8 @@ def exercise(root, cid, name, other, color):
             "分镜客户或配图不符")
     draft_root = root.parent / "临时草稿"
     draft_root.mkdir(exist_ok=True)
-    result = run("render", cid, "demo", "--draft-root", draft_root)
+    result = run("render", cid, "demo", "--draft-root", draft_root, "--win-root", f"D:/SiteCut/{cid}/demo")
+    require(result["qc"]["status"]=="needs_review", "自检阻断了正常测试片")
     local = result["local_draft"]
     path = Path(local["folder"])
     require(local["written"] and path.parent == draft_root and local["tracks"] == result["draft"]["tracks"],
@@ -147,6 +148,8 @@ def exercise(root, cid, name, other, color):
             and Path(x["path"]).is_file() for x in references), "本机草稿素材异常")
     out = Path(result["output"])
     require(out.parent == preview.parent == home / "outputs/demo", "输出目录串用")
+    require(load(out/"qc.json")["signal"]["decoded_frames"]==75 and
+            (out/"交付自检.md").is_file() and (out/"审片.html").is_file(), "交付缺少自检结果")
     settings = load(out / "settings.json")
     require(settings["client"]["id"] == cid and settings["plan"] == plan
             and settings["style"] == style, "输出配置与本次项目不一致")

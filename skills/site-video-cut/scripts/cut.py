@@ -203,7 +203,8 @@ def render(plan_file, out, windows):
         "\n核对字幕、切点和画外音，再导出成片。请勿覆盖已有同名草稿。\n", encoding="utf-8-sig")
     # Keep both the legacy insert workflow and the studio pipeline on the
     # same source-rate grid. Avoid a second lossy encode before compositing.
-    from studio import master, validate_result
+    from studio import master
+    from studio_qc import legacy_qc
     from studio_render import _color_filter, _encode, _overlay, _pixel
     m = dict(source=str(src), video=spec, duration=total, keep=plan["keep"])
     with tempfile.TemporaryDirectory(dir=out) as tmp:
@@ -230,8 +231,8 @@ def render(plan_file, out, windows):
             cmd += ["-map",f"{len(layers)+1}:s:0","-c:s","mov_text","-disposition:s:0","default","-metadata:s:s:0","language=zho"]
         movie = out/"preview.mp4"
         run(*cmd,"-map","0:a:0","-c:a","aac","-b:a","256k","-movflags","+faststart+write_colr",tmp/"mix.mp4")
-        validate_result(m,tmp)
         (tmp/"mix.mp4").rename(movie)
+        legacy_qc(movie,spec,total)
         actual,width,height,sound = info(movie)
         if not sound or (width,height)!=(w,h) or abs(actual-total)>100:
             raise RuntimeError(f"请复核 MP4 音轨、尺寸和时长，实测 {actual}ms，目标 {total}ms")

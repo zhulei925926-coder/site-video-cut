@@ -28,14 +28,14 @@ def doctor():
     packages = {}
     require(sys.version_info >= (3,9),"请使用 Python 3.9 或更高版本")
     for pkg, module in [("imageio-ffmpeg","imageio_ffmpeg"),("pymediainfo","pymediainfo"),
-                        ("pyJianYingDraft","pyJianYingDraft"),("Pillow","PIL.Image")]:
+                        ("pyJianYingDraft","pyJianYingDraft"),("Pillow","PIL.Image"),("numpy","numpy")]:
         import_module(module)
         packages[pkg] = version(pkg)
     import imageio_ffmpeg
     from pymediainfo import MediaInfo
     require(MediaInfo.can_parse(),"无法加载 MediaInfo 库")
     ff=imageio_ffmpeg.get_ffmpeg_exe()
-    for option,required in [("-filters",["ass","overlay","zoompan","silencedetect","alimiter","select","fps"]),
+    for option,required in [("-filters",["ass","overlay","zoompan","scale","format","blackframe","ebur128","silencedetect","alimiter","select","fps"]),
                             ("-encoders",["libx264","aac","pcm_s24le"]), ("-bsfs",["h264_metadata"])]:
         available=subprocess.check_output([ff,"-hide_banner",option],stderr=subprocess.STDOUT).decode("utf-8","replace").split()
         require(set(required)<=set(available),f"FFmpeg 缺少组件 {set(required)-set(available)}")
@@ -171,13 +171,50 @@ def validate_result(m,out):
     return actual
 
 
+def _settings(base,c,project):
+    plan=read_project(base,c,project)
+    return dict(version=VERSION,client=c,style=profile(base,c,plan["style_id"]),plan=plan)
+
+
+def audit(base,c,args):
+    """Never combine an old render with another client's or a changed timeline."""
+    from studio_qc import inspect_delivery,finish
+    parent=safe_child(safe_child(base/c["id"],"outputs"),token(args.project))
+    run=token(args.run)
+    require(run.startswith(("render-","blocked-")), "请用本片 render- 或 blocked- 开头的目录名")
+    out=safe_child(parent,run)
+    settings=load(local_file(out,"settings.json"))
+    report=load(local_file(out,"report.json"))
+    current=_settings(base,c,args.project)
+    require(all(report[k]==v for k,v in (("client",c["id"]),("project",args.project),
+            ("style_id",current["plan"]["style_id"]))) and settings["plan"]==current["plan"] and
+            settings["style"]==current["style"] and
+            all(settings["client"][k]==c[k] for k in ("name","id","byline")),
+            "输出快照与当前项目、身份或所用风格不符，请在独立目录恢复当期版本后复核")
+    m=compile_plan(base,c,args.project)
+    result=inspect_delivery(m,out,report.get("draft",{}),direction=settings["style"]["direction"])
+    original=(report.get("output_video") or {}).get("sha256")
+    if original and result.get("actual") and result["actual"]["sha256"]!=original:
+        result["issues"].append(dict(level="block",item="成片版本",detail="当前 MP4 与当次输出文件不同，请找回原版或核实返修版本。",at_ms=None))
+    target=out/("audit-"+datetime.now().strftime("%Y%m%d-%H%M%S")+"-"+uuid.uuid4().hex[:6])
+    target.mkdir()
+    return dict(output=target,run=run,qc=finish(result,target,out/"mix.mp4"))
+
+
 def output(base,c,args):
+    snapshot=_settings(base,c,args.project)
     m=compile_plan(base,c,args.project)
     metrics=summary(m)
+    if args.action in ("check","preview"):
+        from studio_qc import editorial
+        metrics["preflight"]=editorial(m)["issues"]
     if args.action=="check":
         return metrics
     if args.action=="render":
         require(not m["rights_pending"],f"请先核实配图使用范围 {m['rights_pending']}")
+        from studio_draft import _windows_root
+        drive=base.drive if sys.platform=="win32" and len(base.drive)==2 else "D:"
+        root=_windows_root(args.win_root or f"{drive}/SiteCut/{m['client']}/{m['project']}").as_posix()
         if args.draft_root is not None:
             from import_jianying import local, place
             require(args.draft_root.is_absolute(), "请指定本机剪映设置里的草稿目录完整路径")
@@ -200,14 +237,22 @@ def output(base,c,args):
             from studio_draft import bundle
             m["master"]=master(m,Path(tmp))
             render(m,stage)
-            metrics["output_video"]=validate_result(m,stage)
-            root=args.win_root or f"D:/SiteCut/{m['client']}/{m['project']}"
+            from studio_qc import inspect_delivery,finish
             metrics["draft"]=bundle(m,stage,root)
+            result=inspect_delivery(m,stage,metrics["draft"],fresh=True,direction=snapshot["style"]["direction"])
+            if snapshot!=_settings(base,match(base,"@"+c["id"]),args.project):
+                result["issues"].append(dict(level="block",item="版本变化",detail="导出期间项目或风格发生变更，请核对版本。",at_ms=None))
+            metrics["output_video"]=result.get("actual")
+            metrics["qc"]=finish(result,stage,stage/"mix.mp4")
+            if metrics["qc"]["blocked"]:
+                end=parent/run_id.replace("render-","blocked-",1)
         save(stage/"report.json",metrics)
-        save(stage/"settings.json",dict(version=VERSION,client=c,
-             style=profile(base,c,m["style_id"]),plan=read_project(base,c,args.project)))
+        save(stage/"settings.json",snapshot)
         stage.rename(end)
     metrics["output"]=end
+    if metrics.get("qc",{}).get("blocked"):
+        metrics["stop"]="自检未通过，文件仅供排查，已禁止自动写入剪映。请查看交付自检.md"
+        return metrics
     if args.action == "render" and args.draft_root is not None:
         # Keep a valid render and package even if writing to Jianying fails.
         try:
@@ -225,7 +270,7 @@ def main(argv=None):
     sub.add_parser("list")
     p=sub.add_parser("init")
     p.add_argument("id"); p.add_argument("name"); p.add_argument("--bio",default="")
-    for mode in ("show","styles","export-styles","copy-style","set-default","new","scan","check","preview","render"):
+    for mode in ("show","styles","export-styles","copy-style","set-default","new","scan","check","preview","render","audit"):
         p=sub.add_parser(mode)
         p.add_argument("client",help="客户代号或唯一显示名")
         if mode in ("show","copy-style","new"):
@@ -234,10 +279,12 @@ def main(argv=None):
             p.add_argument("target")
         if mode=="copy-style":
             p.add_argument("--title",required=True)
-        if mode in ("new","scan","check","preview","render"):
+        if mode in ("new","scan","check","preview","render","audit"):
             p.add_argument("project")
         if mode=="new":
             p.add_argument("source",type=Path)
+        if mode=="audit":
+            p.add_argument("--run",required=True,help="项目输出中的 render- 或 blocked- 目录名")
         if mode=="render":
             p.add_argument("--win-root")
             p.add_argument("--draft-root", type=Path,
@@ -257,6 +304,8 @@ def main(argv=None):
         return init_client(base,args.id,args.name,args.bio)
     c=match(base,args.client)
     home=base/c["id"]
+    if mode=="audit":
+        return audit(base,c,args)
     if mode=="export-styles":
         return export_styles(base,c)
     if mode=="styles":
@@ -303,7 +352,10 @@ if __name__=="__main__":
         if hasattr(port,"reconfigure"):
             port.reconfigure(encoding="utf-8")
     try:
-        report(main())
+        result=main()
+        report(result)
+        if isinstance(result,dict) and result.get("qc",{}).get("blocked"):
+            sys.exit(2)
     except (ValueError,KeyError,OSError,TypeError,AttributeError,IndexError,RuntimeError,subprocess.CalledProcessError,ImportError) as e:
         print(f"操作停止。{e}",file=sys.stderr)
         sys.exit(1)

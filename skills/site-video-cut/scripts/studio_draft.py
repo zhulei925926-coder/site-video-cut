@@ -36,6 +36,8 @@ def _windows_root(location):
     if (not root.is_absolute() or root.drive.startswith(("\\\\?", "\\\\."))
             or re.search(r"[\x00-\x1f]", str(root))):
         raise ValueError("请指定 Windows 完整解压目录，例如 D:\\剪映交接\\项目")
+    if re.search(r"/(Users|Volumes|private|tmp|home|var)/", root.as_posix()+"/",re.I):
+        raise ValueError("草稿交接请使用不包含个人目录的短路径，如 C:/SiteCut/项目代号")
     for part in root.parts[1:]:
         if (part.endswith((".", " ")) or re.search(r'[<>:"|?*\x00-\x1f]', part)
                 or PureWindowsPath(part).is_reserved()):
@@ -215,7 +217,7 @@ def _titles(tl, m):
                     size, color, left=True, bold=True)
     for photo in m["photos"]:
         a, b = photo["start"], photo["end"]
-        label, tag = s["photo_label"], photo["tag"]
+        label, tag = photo.get("photo_label",s["photo_label"]), photo["tag"]
         if label:
             width = min(960, max(173, len(label) * 34 + 36))
             tl.text("图片标识", label, a, b, 54 + width // 2, 185,

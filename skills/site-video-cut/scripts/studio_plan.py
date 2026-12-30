@@ -172,7 +172,7 @@ def compile_plan(root, client, pid):
         require(all(c["end"]<=card["start"] or c["start"]>=card["end"] for c in chapters),
                 "清单不应与分条标题同时出现")
     for obj in task["photos"]:
-        strict(obj,common+("file","height","focus","tag","ratio","credit","watermark_free","use_checked"),"配图")
+        strict(obj,common+("file","height","focus","tag","ratio","photo_label","credit","watermark_free","use_checked"),"配图")
         attach(obj)
         require(obj["id"] != "card", "card 保留给总览底版")
         require(obj.get("watermark_free") is True, f'{obj["id"]} 未通过原图无水印核对，不能进入预览或成片')
@@ -188,6 +188,7 @@ def compile_plan(root, client, pid):
         photos.append(dict(id=obj["id"], start=obj["start"],end=obj["end"],path=str(img),
                            height=h,focus=number(obj.get("focus",.5),0,1),
                            tag=text(obj.get("tag",""),18,True),
+                           photo_label=text(obj.get("photo_label",vis["photo_label"]),12,True),
                            ratio=number(obj.get("ratio",0),0,3,True),credit=text(obj["credit"],1024)))
     segments([(r["start"],r["end"]) for r in photos],dur)
     covers = sorted([[r["start"],r["end"]] for r in photos+([card] if card else [])])

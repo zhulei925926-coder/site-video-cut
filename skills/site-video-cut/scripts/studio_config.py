@@ -8,7 +8,7 @@ import tempfile
 import unicodedata
 
 TEMPLATES = Path(__file__).resolve().parent.parent / "templates"
-VERSION = "2.2.0"
+VERSION = "2.3.0"
 
 
 def require(ok, message):

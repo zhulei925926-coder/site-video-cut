@@ -2,12 +2,18 @@
 /*
 !/.gitignore
 !/README.md
+!/.github/
+/.github/*
+!/.github/workflows/
+/.github/workflows/*
+!/.github/workflows/platform-check.yml
 !/skills/
 /skills/*
 !/skills/site-video-cut/
 !/tools/
 /tools/*
 !/tools/package_studio.py
+!/tools/setup_platform.py
 !/tests/
 /tests/*
 !/tests/test_studio.py
@@ -15,6 +21,7 @@
 !/tests/test_signal.py
 !/tests/test_qc_draft.py
 !/tests/test_delivery.py
+!/tests/test_platforms.py
 **/__pycache__/
 **/.DS_Store
 **/*.pyc

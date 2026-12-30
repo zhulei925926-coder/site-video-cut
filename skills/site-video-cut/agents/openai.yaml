@@ -1,0 +1,4 @@
+interface:
+  display_name: "多客户口播剪辑"
+  short_description: "按客户选择独立风格，预览配图和字幕，交付成片及剪映草稿"
+  default_prompt: "请用 $site-video-cut 读取这条口播所属客户的默认风格，先做分镜预览，列出还缺的画面。"
